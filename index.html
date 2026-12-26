@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Home Strength Plan</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#66a7a1">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Strength">
+<style>
+:root{--bg:#eef1f3;--card:#fff;--ink:#16232e;--mute:#5d6b76;--line:#d5dce1;--acc:#2f5bea;--done:#1f8a70;--donebg:#dff1ea}
+@media(prefers-color-scheme:dark){:root{--bg:#10181f;--card:#18232c;--ink:#e8eef2;--mute:#97a6b1;--line:#2b3a46;--acc:#7b9bff;--done:#4fc3a1;--donebg:#16352d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Avenir Next","Segoe UI",system-ui,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px 40px}
+main{max-width:560px;margin:0 auto}
+h1{font-size:1.5rem;margin:8px 0 2px;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:0 0 14px;font-size:.9rem}
+.weekbar{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.weekbar select{font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.bar{flex:1;height:10px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--done);transition:width .3s}
+.pct{font-weight:700;min-width:3.2em;text-align:right}
+.phase{margin:10px 2px 14px;color:var(--mute);font-size:.9rem}
+.tabs{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:14px}
+.tabs button{font:inherit;font-size:.82rem;font-weight:600;padding:9px 0;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;position:relative}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs button.ok::after{content:"";position:absolute;right:5px;top:5px;width:7px;height:7px;border-radius:50%;background:var(--done)}
+.day h2{margin:0;font-size:1.2rem}
+.day .focus{color:var(--mute);margin:2px 0 12px}
+.ex{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.ex.complete{border-color:var(--done);background:var(--doneBg,var(--donebg))}
+.ex .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.ex b{font-size:1.02rem}
+.ex .rx{color:var(--mute);font-size:.88rem;white-space:nowrap}
+.ex .tip{color:var(--mute);font-size:.84rem;margin:2px 0 8px}
+.sets{display:flex;gap:8px;flex-wrap:wrap}
+.sets button{font:inherit;font-weight:700;min-width:54px;height:48px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink)}
+.sets button[aria-pressed=true]{background:var(--done);border-color:var(--done);color:#fff}
+.sets button:focus-visible,.tabs button:focus-visible,.link:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+details.how{margin:0 0 10px;font-size:.9rem}
+details.how summary{cursor:pointer;color:var(--acc);font-weight:600;padding:6px 0;list-style:none}
+details.how summary::-webkit-details-marker{display:none}
+details.how summary::before{content:"+ ";font-weight:700}
+details.how[open] summary::before{content:"− "}
+details.how summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+details.how h4{margin:10px 0 2px;font-size:.88rem}
+details.how ol{margin:0;padding-left:20px}
+details.how li{margin:3px 0}
+details.how p{margin:0}
+ul.plain{margin:0;padding-left:20px}
+ul.plain li{margin:6px 0}
+.note{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+textarea{width:100%;min-height:96px;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:6px}
+.rules{margin-top:22px;font-size:.9rem;color:var(--mute)}
+.rules h3{color:var(--ink);font-size:1rem;margin:0 0 6px}
+.link{font:inherit;background:none;border:0;color:var(--acc);text-decoration:underline;padding:8px 0;cursor:pointer}
+[hidden]{display:none!important}
+.nav{display:flex;gap:6px;margin:0 0 12px}.nav button{flex:1;font:inherit;font-weight:600;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}.nav button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.pill{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 9px;border-radius:99px;margin-left:6px;vertical-align:middle}
+.p-collect{background:var(--line);color:var(--mute)}.p-maintain{background:var(--line);color:var(--ink)}.p-ready{background:var(--donebg);color:var(--done)}.p-practice{background:rgba(224,160,30,.2);color:#b87400}.p-recover{background:rgba(210,70,70,.18);color:#c23b3b}
+.fb{border-top:1px solid var(--line);margin-top:10px;padding-top:6px}.fl{font-size:.8rem;color:var(--mute);margin:8px 0 4px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{font:inherit;font-size:.85rem;padding:8px 10px;min-height:40px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--ink)}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.warn{border-left:4px solid #c23b3b;background:rgba(210,70,70,.13);border-radius:8px;padding:8px 10px;margin-top:8px;font-size:.88rem}
+.dots{display:flex;gap:5px;margin:4px 0}.dots i{width:12px;height:12px;border-radius:50%;display:block}
+.kv{font-size:.88rem;margin:6px 0}.kv span{color:var(--mute)}
+.btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.btn{font:inherit;font-weight:600;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}.btn.pri{background:var(--done);border-color:var(--done);color:#fff}
+.hl{margin:4px 0 0;padding-left:18px;font-size:.84rem;color:var(--mute)}
+.hero{background:linear-gradient(135deg,#16232e,#2b4a60);color:#eaf1f5;border-radius:16px;padding:18px;margin-bottom:12px;animation:rise .4s ease both}
+.hero h2{margin:2px 0;font-size:1.5rem}.hero p{margin:0 0 12px;color:#b9cad6}.hl1{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:#8fb3c9}
+.card2{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;animation:rise .4s ease both}
+.rw{display:flex;align-items:center;gap:14px}.arc{transition:stroke-dashoffset .9s cubic-bezier(.2,.7,.2,1)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px}
+.cell{font:inherit;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:7px 0;font-size:.72rem;display:flex;flex-direction:column;align-items:center;gap:3px}
+.cell b{font-size:.8rem}.cell.done{background:var(--done);border-color:var(--done);color:#fff}.cell.part{border-color:var(--done)}.cell.rest{background:rgba(47,91,234,.09);border-style:dashed;color:var(--mute)}.cell.today{box-shadow:0 0 0 2px var(--acc)}
+.mb{height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin:4px 0 8px}.mb i{display:block;height:100%;background:var(--acc)}
+.hrow{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px;margin-bottom:8px}
+.ov{position:fixed;inset:0;background:rgba(10,18,24,.6);display:flex;align-items:flex-end;justify-content:center;padding:16px;animation:fade .25s ease both;z-index:20}
+.sheet{background:var(--card);color:var(--ink);border-radius:18px;max-width:520px;width:100%;padding:20px;animation:rise .35s ease both}
+.sheet h2{margin:0 0 4px}.sheet p{margin:6px 0}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}@keyframes fade{from{opacity:0}to{opacity:1}}
+.brand{display:flex;align-items:center;gap:10px}.brand img{border-radius:10px}
+/*s3*/:root{--rest:#6f8fb5;--prog:#d9a21b}
+body{background:radial-gradient(900px 320px at 50% -80px,rgba(47,91,234,.12),transparent),var(--bg);font-variant-numeric:tabular-nums}
+h1{letter-spacing:-.02em;font-weight:800}.day h2{letter-spacing:-.01em}
+.kick{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:99px;margin-bottom:6px}
+.k-w{background:rgba(47,91,234,.14);color:var(--acc)}.k-r{background:rgba(111,143,181,.22);color:var(--rest)}
+.ex{border-radius:14px;box-shadow:0 1px 3px rgba(10,20,30,.07);border-left:4px solid var(--line)}
+.ex.w{border-left-color:var(--acc)}.ex.s-maintain,.ex.s-collect{border-left-color:var(--rest)}.ex.s-ready,.ex.complete{border-left-color:var(--done)}.ex.s-practice{border-left-color:var(--prog)}.ex.s-recover{border-left-color:#c23b3b}
+.sets button{transition:background .2s,border-color .2s}.sets button.pop{animation:pop .28s ease}
+@keyframes pop{0%{transform:scale(.85)}60%{transform:scale(1.1)}100%{transform:scale(1)}}
+.bds{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 6px;margin-top:10px}.bd{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:.68rem;line-height:1.2;color:var(--mute);gap:4px}.bd.got{color:var(--ink)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<h1 class="brand"><img src="icon-192.png" alt="" width="36" height="36">Home strength plan</h1>
+<p class="sub">Beginner · no equipment · 20–25 minutes · backpack for rows</p>
+
+<div class="weekbar">
+  <label for="wk" class="sub" style="margin:0">Week</label>
+  <select id="wk"></select>
+  <div class="bar" aria-hidden="true"><i id="fill"></i></div>
+  <div class="pct" id="pct">0%</div>
+</div>
+<p class="phase" id="phase"></p>
+
+<div class="nav" id="nav"></div>
+<div class="tabs" role="tablist" id="tabs"></div>
+<section class="day" id="day" aria-live="polite"></section>
+
+<div class="rules">
+  <h3>Three rules</h3>
+  <ul class="plain">
+    <li>Quality over quantity. No ugly reps to hit a number.</li>
+    <li>Joint pain is not a training target. Stop if pain is sharp or persistent.</li>
+    <li>Recovery is training. Sleep well and eat enough.</li>
+  </ul>
+  <p>Keep 1–3 good reps in reserve on strength exercises. Never increase everything at once. No drop jumps or fall push-ups.</p>
+  <button class="link" id="reset">Reset this week</button>
+</div>
+</main>
+
+<script>
+const PLAN=[
+{k:"Mon",n:"Monday",t:"Upper A",f:"Push + pull + core",ex:[
+ ["Regular push-ups",3,"5","Lower slowly, body in one line."],
+ ["Backpack rows",3,"10","Hinge forward, pull backpack to hip."],
+ ["Scapular push-ups",2,"10","Arms straight, move only the shoulder blades."],
+ ["Forearm plank",2,"25 sec","Squeeze glutes, don't sag."]]},
+{k:"Tue",n:"Tuesday",t:"Lower A",f:"Legs + calves + bones",ex:[
+ ["Bodyweight squats",3,"12","Controlled down, steady up."],
+ ["Reverse lunges",2,"8 each leg","Step back, knee tracks over toes."],
+ ["Calf raises",3,"15","No bouncing. Pause at the top."],
+ ["Glute bridges",2,"12","Hips up, squeeze at the top."],
+ ["Single-leg balance",2,"20 sec each","Stay tall, eyes forward."]]},
+{k:"Wed",n:"Wednesday",t:"Recovery",f:"Walking + mobility",rest:["15–20 minutes of comfortable walking.","Gentle ankle, hip and shoulder mobility.","No strenuous strength training."]},
+{k:"Thu",n:"Thursday",t:"Upper B",f:"Push + pull + grip",ex:[
+ ["Regular push-ups",3,"5","Lower slowly, body in one line."],
+ ["Incline push-ups",2,"8","Hands on a sturdy table or sofa edge."],
+ ["Backpack rows",3,"10","Hinge forward, pull backpack to hip."],
+ ["Reverse snow angels",2,"10","Lie face down, sweep arms slowly."],
+ ["Dead bug",2,"10 each side","Lower back stays flat on the floor."]]},
+{k:"Fri",n:"Friday",t:"Lower B",f:"Legs + balance + calves",ex:[
+ ["Bodyweight squats",3,"12","Controlled down, steady up."],
+ ["Reverse lunges",3,"8 each leg","Step back, knee tracks over toes."],
+ ["Calf raises",3,"15","No bouncing. Pause at the top."],
+ ["Glute bridges",3,"12","Hips up, squeeze at the top."],
+ ["Wall sit",2,"25 sec","Thighs near parallel, back flat on wall."]]},
+{k:"Sat",n:"Saturday",t:"Recovery",f:"Normal activity",rest:["Walking, recreational basketball or other comfortable activity is fine."]},
+{k:"Sun",n:"Sunday",t:"Rest + review",f:"Check weekly progress",rest:["Rest day.","Look at your week's progress below and note what felt easy or hard."],review:true}
+];
+const DET={
+"Regular push-ups":{why:"Builds chest, shoulders, triceps and trunk strength.",how:["Hands slightly wider than shoulders, directly under them. Fingers spread.","Feet hip-width apart. Form one straight line from head to heels, with glutes and abs tight.","Lower for about 3 seconds until your chest is a fist-width from the floor, elbows about 45° from your body.","Press the floor away and return to the start without locking out hard."],avoid:"Sagging hips, flaring elbows straight out, head dropping forward, half reps.",easier:"Incline push-ups (hands on a table or sofa).",harder:"Slower lowering (4–5 seconds) with a 1-second pause at the bottom."},
+"Backpack rows":{why:"Builds the upper back, rear shoulders and biceps to balance all the pushing.",how:["Load a backpack with books or water bottles. Hold it by the top handle or both straps.","Stand with feet hip-width apart, knees soft, and hinge at the hips until your torso is about 45° forward. Keep your back flat.","Pull the backpack toward your lower ribs, leading with your elbows.","Squeeze your shoulder blades together for 1 second, then lower for 2–3 seconds."],avoid:"Rounding the back, jerking with momentum, shrugging toward the ears.",easier:"Use a lighter backpack or support one hand on a chair and row with one arm.",harder:"Add weight, or pause 2 seconds at the top."},
+"Scapular push-ups":{why:"Strengthens the muscles that control the shoulder blades, which protects the shoulders.",how:["Start in a push-up position with arms fully straight.","Keeping elbows locked, let your chest sink slightly so your shoulder blades squeeze together.","Push the floor away so your upper back rounds slightly and your shoulder blades spread apart.","Move slowly. Only the shoulder blades move; the elbows never bend."],avoid:"Bending the elbows, letting hips sag or pike.",easier:"Do them from your knees or against a wall.",harder:"Hold the pushed-away position for 2 seconds each rep."},
+"Forearm plank":{why:"Trains the trunk to stay rigid under load, which supports every other lift.",how:["Place forearms on the floor with elbows directly under shoulders.","Extend your legs behind you with toes on the floor.","Squeeze glutes and brace abs as if expecting a light punch.","Keep a straight line from head to heels and breathe steadily."],avoid:"Hips sagging or piking up, holding your breath, neck craned up.",easier:"Plank from your knees, or on hands against a sofa.",harder:"Add 5 seconds per week. Stop when your form breaks."},
+"Bodyweight squats":{why:"Builds the thighs and glutes, and loads the hips, knees and bones.",how:["Feet shoulder-width apart, toes turned out slightly.","Brace your abs and keep your chest tall.","Sit hips back and down for about 3 seconds, with knees tracking over your toes.","Go as low as you can with heels flat and back neutral, then stand up smoothly."],avoid:"Heels lifting, knees caving inward, rounding the lower back, bouncing at the bottom.",easier:"Squat to a chair and lightly touch it each rep.",harder:"Add a 2-second pause at the bottom, or lower more slowly."},
+"Reverse lunges":{why:"Builds single-leg strength and balance with less knee stress than forward lunges.",how:["Stand tall with feet hip-width apart. Hands on hips or in front of you.","Step one foot back about one long stride and lower until both knees are around 90°.","Keep your front heel down and your torso upright.","Push through the front foot to return to standing. Finish all reps on one leg, then switch (or alternate)."],avoid:"Front knee collapsing inward, leaning far forward, short wobbly steps.",easier:"Hold a wall or chair for balance, or make the step smaller.",harder:"Pause 2 seconds at the bottom, or hold a backpack."},
+"Calf raises":{why:"Strengthens the calves and Achilles tendon, which absorbs force in walking and running.",how:["Stand with feet hip-width apart, with a wall or chair nearby for light balance.","Rise onto the balls of your feet over 2 seconds.","Pause for 1 second at the top.","Lower slowly over 3 seconds until your heels are just above the floor, or touch down."],avoid:"Bouncing, rolling the ankles outward, rushing the lowering.",easier:"Hold a wall with both hands.",harder:"Do them on one leg, or stand on a step edge for a bigger range."},
+"Glute bridges":{why:"Strengthens glutes and hamstrings, and supports the lower back and hips.",how:["Lie on your back with knees bent and feet flat, hip-width apart, heels about a foot from your butt.","Arms rest by your sides.","Press through your heels and lift your hips until your body is a straight line from shoulders to knees.","Squeeze your glutes for 1 second at the top, then lower slowly."],avoid:"Arching the lower back, pushing through the toes, letting knees fall in or out.",easier:"Smaller lift, shorter pause.",harder:"Pause 3 seconds at the top, or do single-leg bridges."},
+"Single-leg balance":{why:"Trains ankle and hip stability, which supports joints and reduces fall risk.",how:["Stand tall near a wall or counter in case you need support.","Shift your weight onto one foot and lift the other a few inches.","Keep your standing knee soft, hips level and eyes on a fixed point.","Hold for the time, then switch legs."],avoid:"Locking the knee, leaning sideways, gripping the support hard.",easier:"Rest fingertips on a wall.",harder:"Close your eyes briefly, or stand on a folded towel."},
+"Incline push-ups":{why:"A lighter push-up variation that lets you practice solid form and add volume.",how:["Place hands on a sturdy table, counter or sofa edge, slightly wider than your shoulders.","Walk your feet back until your body is straight from head to heels.","Lower your chest toward the edge for about 3 seconds.","Press back up without letting the hips sag."],avoid:"Using an unstable surface, sagging hips, flaring elbows.",easier:"Use a higher surface.",harder:"Use a lower surface, moving toward the floor."},
+"Reverse snow angels":{why:"Strengthens the back of the shoulders and upper back, which supports posture.",how:["Lie face down with arms by your sides, palms facing the floor and forehead resting lightly.","Lift your arms and chest slightly off the floor, keeping your neck neutral.","Sweep your arms in a wide arc overhead, then back to your sides, slowly.","Squeeze your shoulder blades throughout."],avoid:"Lifting too high and arching the lower back, craning your neck, rushing.",easier:"Keep your chest on the floor and lift only your arms.",harder:"Hold your arms off the floor for 2 seconds at the top of each sweep."},
+"Dead bug":{why:"Teaches you to keep the trunk stable while your limbs move.",how:["Lie on your back with arms pointing to the ceiling and knees bent at 90° above your hips.","Press your lower back gently into the floor and keep it there.","Slowly lower your right arm overhead and your left leg toward the floor.","Return to the start and repeat on the other side. Breathe out as you extend."],avoid:"Lower back arching off the floor, moving fast, holding your breath.",easier:"Move only the legs, or only the arms.",harder:"Extend further and slow down to 4 seconds per rep."},
+"Wall sit":{why:"Builds isometric thigh strength with low joint movement.",how:["Stand with your back against a wall and feet about 60 cm (2 ft) away.","Slide down until your knees are around 90° and thighs are close to parallel to the floor.","Keep your back flat on the wall, knees over ankles, hands off your thighs.","Hold for the time, breathing steadily, then slide back up."],avoid:"Letting knees drift past the toes, resting hands on legs, holding your breath.",easier:"Slide down only partway.",harder:"Add 5 seconds per week."}
+};
+const OPEN={};
+function detHTML(n){const d=DET[n];if(!d)return"";
+ return `<details class="how" data-n="${n}"${OPEN[n]?" open":""}><summary>How to do it</summary><p>${d.why}</p><h4>Steps</h4><ol>${d.how.map(s=>`<li>${s}</li>`).join("")}</ol><h4>Avoid</h4><p>${d.avoid}</p><h4>Easier</h4><p>${d.easier}</p><h4>Harder</h4><p>${d.harder}</p></details>`}
+const PHASES=["Foundation: learn each movement at the prescribed reps.", "Foundation: learn each movement at the prescribed reps.", "Build: progress an exercise only when it shows as ready.", "Build: progress an exercise only when it shows as ready.", "Build: progress an exercise only when it shows as ready.", "Build: progress an exercise only when it shows as ready.", "Reassess: review technique and strength before changing anything.", "Reassess: review technique and strength before changing anything."];
+
+const EXS=[];PLAN.forEach(p=>p.ex&&p.ex.forEach(x=>{if(!EXS.find(y=>y[0]===x[0]))EXS.push(x)}));
+/*ENGINE*/
+const LAB={1:"Easy",2:"Comfortable",3:"Challenging",4:"Very hard"};
+function pres(b,a){return b.replace(/\d+/,m=>+m+a*(/sec/.test(b)?5:1))}
+function ladder(n){const d=DET[n]||{};return[{l:"Prescribed program",a:0},{l:"+1 rep per set",a:1},{l:"+2 reps per set",a:2},{l:"Control: "+(d.harder||"slower tempo"),a:2}]}
+function evalEx(list,step,defer){
+ const n=list.length,last=list[n-1],r3=list.slice(-3);
+ if(!n)return{s:"collect",why:"No sessions logged yet."};
+ if(last.pn==="Pain")return{s:"recover",why:"You reported pain. Stop this exercise for now and reassess before continuing."};
+ if(r3.filter(x=>x.pn==="Mild").length>=2)return{s:"recover",why:"Mild discomfort has repeated. Consider an easier version, extra rest, or a professional opinion."};
+ if(r3.filter(x=>x.low).length>=2||(n>=2&&list.slice(-2).every(x=>x.df===4&&x.tq==="Slipped")))return{s:"recover",why:"Recent sessions show fatigue or strain. An easier week and a reassessment are worth considering."};
+ if(!last.done)return{s:"practice",why:"Not all sets were finished last time. Repeat the current level."};
+ if(last.tq==="Slipped")return{s:"practice",why:"Technique slipped last time. Stay here until it feels controlled."};
+ if(last.df===4)return{s:"practice",why:"It felt very hard. Repeat the current level."};
+ const good=r3.length===3&&r3.every(x=>x.done&&!x.low&&x.pn==="None"&&x.tq==="Controlled"&&x.df<=2);
+ const wk=new Set(r3.map(x=>x.w)).size;
+ if(good&&step>=3)return{s:"maintain",why:"You're at the top of this program's ladder. Consolidate it."};
+ if(good&&wk>=2&&n>=(defer||0)+2)return{s:"ready",why:"Three controlled, comfortable sessions across two weeks. You can consider the next step whenever you choose."};
+ return{s:n<3?"collect":"maintain",why:n<3?"Keep logging. Progress is considered after three good sessions.":"Hold this level until sessions feel consistently comfortable and controlled."};
+}
+/*END*/
+const idw=(w,d,e,s)=>`w${w}-${d}-${e}-${s}`;
+function exDone(w,d,e){const x=PLAN[d].ex[e];for(let s=0;s<x[1];s++)if(!S.done[idw(w,d,e,s)])return false;return true}
+const stepOf=n=>S.step[n]||0;
+function sess(n){const o=[];for(const k in S.fb){const f=S.fb[k];if(f.n!==n||!f.df||!f.tq||!f.pn)continue;o.push({t:f.t,w:f.w,s:f.s||0,df:f.df,tq:f.tq,pn:f.pn,done:exDone(f.w,f.d,f.e),low:S.rd[f.w+"-"+f.d]==="low"})}return o.sort((a,b)=>a.t-b.t)}
+function status(n){const st=stepOf(n);return evalEx(sess(n).filter(x=>x.s===st),st,S.defer[n])}
+const PILL={collect:["Collecting data","p-collect"],maintain:["Maintain","p-maintain"],ready:["Ready to consider","p-ready"],practice:["Needs practice","p-practice"],recover:["Reassess","p-recover"]};
+const pillH=r=>`<span class="pill ${PILL[r.s][1]}">${PILL[r.s][0]}</span>`;
+function seg(o,cur,fn){const w=document.createElement("div");w.className="seg";o.forEach(([v,l])=>{const b=document.createElement("button");b.textContent=l;b.setAttribute("aria-pressed",cur===v);b.onclick=()=>fn(v);w.appendChild(b)});return w}
+function setFb(d,e,n,f,v){const k=S.week+"-"+d+"-"+e;const o=S.fb[k]||(S.fb[k]={n,w:S.week,d,e,s:stepOf(n),t:Date.now()});o[f]=v;save();render()}
+function fbEl(d,e,n){
+ const f=S.fb[S.week+"-"+d+"-"+e]||{},w=document.createElement("div");w.className="fb";
+ const L=t=>w.insertAdjacentHTML("beforeend",`<div class="fl">${t}</div>`);
+ L("How did it feel?");w.appendChild(seg([[1,"Easy"],[2,"Comfortable"],[3,"Challenging"],[4,"Very hard"]],f.df,v=>setFb(d,e,n,"df",v)));
+ L("Technique");w.appendChild(seg([["Controlled","Controlled"],["Slipped","Slipped"]],f.tq,v=>setFb(d,e,n,"tq",v)));
+ L("Discomfort");w.appendChild(seg([["None","None"],["Mild","Mild"],["Pain","Pain"]],f.pn,v=>setFb(d,e,n,"pn",v)));
+ if(f.pn==="Pain")w.insertAdjacentHTML("beforeend",'<div class="warn">Stop this exercise for today. Pain is not something to train through. If it persists, check with a health professional.</div>');
+ if(f.df&&f.tq&&f.pn){const r=status(n);w.insertAdjacentHTML("beforeend",`<div class="fl">${pillH(r)} ${r.why}</div>`)}
+ return w}
+function rdEl(d){
+ const k=S.week+"-"+d,w=document.createElement("div");w.className="note";
+ w.innerHTML='<div class="fl" style="margin-top:0">How ready do you feel today?</div>';
+ w.appendChild(seg([["fresh","Fresh"],["ok","Okay"],["low","Tired or sore"]],S.rd[k],v=>{S.rd[k]=v;save();render()}));
+ if(S.rd[k]==="low")w.insertAdjacentHTML("beforeend",'<p class="kv"><span>A lighter day is fine. Do what feels good; today won\'t count toward progression.</span></p>');
+ return w}
+function stepTo(n,dl){const st=stepOf(n),L=ladder(n);S.step[n]=st+dl;S.hist.push({t:Date.now(),n,from:st,to:st+dl});save();render()}
+function renderEx(box){
+ box.innerHTML='<h2>Exercise development</h2><p class="focus">Each record reflects your own feedback. Nothing changes unless you choose it.</p>';
+ EXS.forEach(x=>{const n=x[0],st=stepOf(n),L=ladder(n),r=status(n),all=sess(n),cur=all.filter(q=>q.s===st);
+  const el=document.createElement("div");el.className="ex s-"+r.s;
+  const dot=q=>`<i style="background:${q.df<=2?"var(--done)":q.df===3?"#d9a21b":"#c23b3b"}" title="${LAB[q.df]}"></i>`;
+  const fmt=q=>`${LAB[q.df]} · ${q.tq} · ${q.pn==="None"?"no discomfort":q.pn+" discomfort"}`;
+  const last=all[all.length-1],prev=all[all.length-2],r5=all.slice(-5);
+  const hs=S.hist.filter(h=>h.n===n);
+  el.innerHTML=`<div class="top"><b>${n}</b>${pillH(r)}</div>
+  <div class="kv"><span>Current:</span> ${L[st].l} · ${x[1]} × ${pres(x[2],L[st].a)}</div>
+  <div class="kv"><span>Recent:</span><div class="dots">${r5.map(dot).join("")||"<span>No sessions logged</span>"}</div></div>
+  ${spark(all)}${last?`<div class="kv"><span>Last:</span> ${fmt(last)}</div>`:""}${prev?`<div class="kv"><span>Before:</span> ${fmt(prev)}</div>`:""}
+  <div class="kv"><span>Technique:</span> ${r5.length?`controlled in ${r5.filter(q=>q.tq==="Controlled").length} of last ${r5.length}`:"no feedback yet"}</div>
+  <div class="kv"><span>Next milestone:</span> ${st<3?`${L[st+1].l} · ${x[1]} × ${pres(x[2],L[st+1].a)}`:"Top of this program's ladder. Consolidate, then reassess."}</div>
+  <div class="kv"><span>Coach note:</span> ${r.why}</div>
+  ${hs.length?`<ul class="hl">${hs.map(h=>`<li>${new Date(h.t).toLocaleDateString()}: ${L[h.from].l} → ${L[h.to].l}</li>`).join("")}</ul>`:""}`;
+  const b=document.createElement("div");b.className="btns";
+  const B=(t,c,f)=>{const q=document.createElement("button");q.className="btn "+c;q.textContent=t;q.onclick=f;b.appendChild(q)};
+  if(r.s==="ready"){B("Try next step","pri",()=>stepTo(n,1));B("Not yet","",()=>{S.defer[n]=cur.length;save();render()})}
+  if(st>0&&(r.s==="practice"||r.s==="recover"))B("Step back one level","",()=>stepTo(n,-1));
+  if(b.children.length)el.appendChild(b);box.appendChild(el)})}
+
+
+let LAST=null;
+function medal(m){const got=m[1]>=m[2],C=2*Math.PI*26,pc=Math.min(1,m[1]/m[2]);return `<div class="bd${got?" got":""}"><svg viewBox="0 0 64 64" width="60" height="60" role="img" aria-label="${m[0]}: ${got?"earned":m[1]+" of "+m[2]}"><circle cx="32" cy="32" r="26" fill="${got?"var(--done)":"none"}" stroke="var(--line)" stroke-width="5"/>${got?"":`<circle cx="32" cy="32" r="26" fill="none" stroke="var(--acc)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pc)}" transform="rotate(-90 32 32)"/>`}<text x="32" y="38" text-anchor="middle" font-size="16" font-weight="700" fill="${got?"#fff":"var(--mute)"}">${m[3]}</text></svg><span>${m[0]}</span></div>`}
+function weekBars(){let h='<svg viewBox="0 0 320 108" width="100%" role="img" aria-label="Sets completed per week">';for(let w=1;w<=8;w++){const x=wkStats(w),H=Math.round((x.t?x.c/x.t:0)*70),X=12+(w-1)*38;h+=`<rect x="${X}" y="16" width="26" height="70" rx="6" fill="var(--line)"/><rect x="${X}" y="${86-H}" width="26" height="${H}" rx="6" fill="${w===S.week?"var(--acc)":"var(--done)"}"/><text x="${X+13}" y="102" text-anchor="middle" font-size="10" fill="var(--mute)">W${w}</text>`}return h+"</svg>"}
+function spark(a){const L=a.slice(-8);if(L.length<2)return"";const W=280,H=64,px=i=>14+i*(W-28)/(L.length-1),py=v=>H-10-(v-1)*(H-20)/3;
+ let g=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Difficulty over last ${L.length} sessions"><rect x="0" y="${py(2)-6}" width="${W}" height="${py(1)-py(2)+12}" fill="var(--donebg)" rx="6"/><polyline fill="none" stroke="var(--mute)" stroke-width="1.5" points="${L.map((q,i)=>px(i)+","+py(q.df)).join(" ")}"/>`;
+ L.forEach((q,i)=>{if(i&&q.s!==L[i-1].s){const x=(px(i)+px(i-1))/2;g+=`<line class="stepline" x1="${x}" x2="${x}" y1="2" y2="${H-2}" stroke="#d9a21b" stroke-dasharray="3 3"/>`}g+=`<circle cx="${px(i)}" cy="${py(q.df)}" r="5" fill="${q.df<=2?"var(--done)":q.df===3?"#d9a21b":"#c23b3b"}" stroke="${q.tq==="Slipped"?"var(--ink)":"none"}" stroke-width="2"/>`});
+ return g+'</svg><div class="kv"><span>Green band = easy or comfortable · dashed line = step change · outlined dot = technique slipped</span></div>'}
+let SUM=null;
+function dc(w,d){const p=PLAN[d];if(!p.ex)return[0,0];let t=0,c=0;p.ex.forEach((x,e)=>{for(let q=0;q<x[1];q++){t++;if(S.done[idw(w,d,e,q)])c++}});return[c,t]}
+const TD=[0,1,3,4];
+function wkStats(w){let n=0,c=0,t=0;TD.forEach(d=>{const[a,b]=dc(w,d);c+=a;t+=b;if(b&&a===b)n++});return{n,c,t}}
+function ring(pct,lab){const r=42,C=2*Math.PI*r;return `<svg viewBox="0 0 100 100" width="104" height="104" role="img" aria-label="${lab}"><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--line)" stroke-width="9"/><circle class="arc" data-to="${C*(1-pct/100)}" cx="50" cy="50" r="${r}" fill="none" stroke="var(--done)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" transform="rotate(-90 50 50)"/><text x="50" y="55" text-anchor="middle" font-size="20" font-weight="700" fill="var(--ink)">${pct}%</text></svg>`}
+function miles(){let tot=0,full=0,con=0;for(let w=1;w<=8;w++){const x=wkStats(w);tot+=x.n;if(x.n===4)full++;if(x.n>=3)con++}
+ const fbn=Object.values(S.fb).filter(f=>f.df&&f.tq&&f.pn).length,rdn=Object.keys(S.rd).length;
+ const ctl=Object.values(S.fb).filter(f=>f.tq==="Controlled"&&f.df&&f.pn&&exDone(f.w,f.d,f.e)).length;
+ return[["First session",tot,1,"1"],["4 readiness check-ins",rdn,4,"4"],["Feedback on 5 exercises",fbn,5,"5"],["All 4 sessions in a week",full,1,"W"],["Controlled technique x10",ctl,10,"10"],["First progression step",S.hist.length,1,"↑"],["3 consistent weeks",con,3,"3"],["8 consistent weeks",con,8,"8"]]}
+function renderHome(box){
+ const T=(jsDay+6)%7,p=PLAN[T],ws=wkStats(S.week),pct=ws.t?Math.round(ws.c/ws.t*100):0,[c,t]=dc(S.week,T),tr=!!p.ex;
+ const cells=PLAN.map((q,d)=>{const[a,b]=dc(S.week,d);const st=!q.ex?"rest":a===b?"done":a?"part":"";return `<button class="cell ${st}${d===T?" today":""}" data-d="${d}" aria-label="${q.n}: ${q.t}"><span>${q.k}</span><b>${!q.ex?"Rest":a===b?"✓":a?a+"/"+b:"·"}</b></button>`}).join("");
+ const ms=miles(),got=ms.filter(m=>m[1]>=m[2]).length,nxt=ms.filter(m=>m[1]<m[2]).slice(0,2);
+ box.innerHTML=`<div class="hero"><div class="hl1">${p.n} · Week ${S.week}</div><h2>${tr?p.t:p.t==="Rest + review"?"Rest and review":"Recovery day"}</h2><p>${tr?p.f+" · "+(c===t?"done for today":c+" of "+t+" sets"):"Recovery is part of training. "+p.rest[0]}</p><button class="btn pri" id="go">${tr?(c===0?"Start session":c===t?"Review session":"Continue session"):"See today's plan"}</button></div>
+ <div class="card2"><div class="rw">${ring(pct,"Week progress "+pct+" percent")}<div><b>This week</b><div class="kv">${ws.n} of 4 sessions complete</div><div class="kv"><span>${PHASES[S.week-1]}</span></div></div></div><div class="cal">${cells}</div></div>
+ <div class="card2"><b>Next milestones</b> <span class="kv"><span>${got} of ${ms.length} reached</span></span>${nxt.length?nxt.map(m=>`<div class="kv">${m[0]}</div><div class="mb"><i style="width:${Math.min(100,m[1]/m[2]*100)}%"></i></div>`).join(""):'<div class="kv">All milestones reached.</div>'}</div>`;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>box.querySelectorAll(".arc").forEach(a=>a.style.strokeDashoffset=a.dataset.to)));
+ $("go").onclick=()=>{S.day=T;S.view="train";save();render()};
+ box.querySelectorAll(".cell").forEach(b=>b.onclick=()=>{S.day=+b.dataset.d;S.view="train";save();render()})}
+function renderHist(box){
+ box.innerHTML='<h2>Training history</h2><p class="focus">Every week counts, including lighter ones.</p><div class="card2"><b>Sets completed by week</b>'+weekBars()+'</div>';let any=false;
+ for(let w=1;w<=8;w++){const x=wkStats(w);if(!x.c&&!S.notes[w]&&w!==S.week)continue;any=true;
+  const b=document.createElement("button");b.className="hrow";const pc=x.t?Math.round(x.c/x.t*100):0;
+  b.innerHTML=`<b>Week ${w}</b>${w===S.week?' <span class="kv"><span>(current)</span></span>':""}<div class="mb"><i style="width:${pc}%"></i></div><div class="kv">${x.n} of 4 sessions · ${x.c} of ${x.t} sets</div>${S.notes[w]?`<div class="kv"><span>${S.notes[w].slice(0,80).replace(/</g,"&lt;")}</span></div>`:""}`;
+  b.onclick=()=>{S.week=w;S.view="train";save();render()};box.appendChild(b)}
+ const L=document.createElement("div");L.className="card2";
+ L.innerHTML="<b>Progression log</b>"+(S.hist.length?'<ul class="hl">'+S.hist.slice().reverse().map(h=>`<li>${new Date(h.t).toLocaleDateString()}: ${h.n}, ${ladder(h.n)[h.from].l} → ${ladder(h.n)[h.to].l}</li>`).join("")+"</ul>":'<div class="kv"><span>No progression steps taken yet. That is perfectly fine.</span></div>');
+ box.appendChild(L);const B=document.createElement("div");B.className="card2";B.innerHTML="<b>Badges</b><div class=\"bds\">"+miles().map(medal).join("")+"</div>";box.appendChild(B)}
+function showSum(){
+ document.querySelectorAll(".ov").forEach(o=>o.remove());if(!SUM)return;
+ const[w,d]=SUM.split("-").map(Number),p=PLAN[d],[c,t]=dc(w,d),ck=SUM;
+ const fbs=p.ex.map((x,e)=>S.fb[w+"-"+d+"-"+e]);const fn=fbs.filter(f=>f&&f.df&&f.tq&&f.pn).length;
+ const pain=p.ex.filter((x,e)=>fbs[e]&&fbs[e].pn==="Pain").map(x=>x[0]);
+ const rdy=p.ex.filter(x=>status(x[0]).s==="ready").map(x=>x[0]),hold=p.ex.filter(x=>["practice","recover"].includes(status(x[0]).s)&&sess(x[0]).length).map(x=>x[0]);
+ const nx=PLAN[(d+1)%7],o=document.createElement("div");o.className="ov";
+ o.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="Session complete"><div class="hl1" style="color:var(--mute)">Week ${w} · ${p.n}</div><h2>${p.t} complete</h2>
+ <p>${c} of ${t} sets done · feedback on ${fn} of ${p.ex.length} exercises</p>
+ ${pain.length?`<div class="warn">You noted pain on ${pain.join(", ")}. Rest it and reassess before repeating it.</div>`:""}
+ ${rdy.length?`<p><b>Ready to consider:</b> ${rdy.join(", ")} (see Exercises, optional)</p>`:""}${hold.length?`<p><b>Worth another look:</b> ${hold.join(", ")}</p>`:""}
+ <p style="color:var(--mute)">Up next: ${nx.n}, ${nx.t}. Recovery is part of training, so sleep and eat well.</p>
+ <div class="btns">${fn<p.ex.length?'<button class="btn" id="sfb">Add feedback</button>':""}<button class="btn pri" id="sdone">Done</button></div></div>`;
+ document.body.appendChild(o);const close=()=>{SUM=null;showSum()};
+ o.querySelector("#sdone").onclick=close;if(o.querySelector("#sfb"))o.querySelector("#sfb").onclick=()=>{S.day=d;SUM=null;render()};
+ o.onclick=e=>{if(e.target===o)close()};o.onkeydown=e=>{if(e.key==="Escape")close()};o.querySelector("#sdone").focus()}
+const KEY="home-strength-plan-v1";
+let S={week:1,done:{},notes:{},day:0};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+["fb","step","defer","rd","cd"].forEach(k=>S[k]=S[k]||{});S.hist=S.hist||[];S.view=S.view||"train";if(!S.seenHome){S.view="home";S.seenHome=1}
+const jsDay=new Date().getDay();
+if(!S.opened){S.day=(jsDay+6)%7}
+S.opened=true;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const $=id=>document.getElementById(id);
+const id=(d,e,s)=>`w${S.week}-${d}-${e}-${s}`;
+function dayCounts(d){const p=PLAN[d];if(!p.ex)return[0,0];let t=0,c=0;p.ex.forEach((x,e)=>{for(let s=0;s<x[1];s++){t++;if(S.done[id(d,e,s)])c++}});return[c,t]}
+function render(){
+ const wk=$("wk");
+ if(!wk.options.length){for(let i=1;i<=8;i++)wk.add(new Option(i,i));wk.onchange=()=>{S.week=+wk.value;save();render()}}
+ wk.value=S.week;
+ $("phase").textContent=PHASES[S.week-1];
+ let tc=0,tt=0;
+ $("tabs").innerHTML="";
+ PLAN.forEach((p,d)=>{
+  const [c,t]=dayCounts(d);tc+=c;tt+=t;
+  const b=document.createElement("button");
+  b.textContent=p.k;b.setAttribute("role","tab");b.setAttribute("aria-selected",d===S.day);
+  if(t&&c===t)b.classList.add("ok");
+  b.onclick=()=>{S.day=d;save();render()};
+  $("tabs").appendChild(b)});
+ const pc=tt?Math.round(tc/tt*100):0;
+ $("fill").style.width=pc+"%";$("pct").textContent=pc+"%";
+ const d=S.day,p=PLAN[d];
+ const box=$("day");box.innerHTML="";
+ const nv=$("nav");nv.innerHTML="";[["home","Home"],["train","Train"],["ex","Exercises"],["hist","History"]].forEach(([v,l])=>{const b=document.createElement("button");b.textContent=l;b.setAttribute("aria-pressed",S.view===v);b.onclick=()=>{S.view=v;save();render()};nv.appendChild(b)});
+ $("tabs").hidden=S.view!=="train";
+ if(S.view==="home"){renderHome(box);return}
+ if(S.view==="ex"){renderEx(box);return}
+ if(S.view==="hist"){renderHist(box);return}
+ const h=document.createElement("div");
+ h.innerHTML=`<span class="kick ${p.ex?"k-w":"k-r"}">${p.ex?"Workout":"Recovery"}</span><h2>${p.n}: ${p.t}</h2><p class="focus">${p.f}</p>`;box.appendChild(h);if(p.ex)box.appendChild(rdEl(d));
+ if(p.ex){
+  p.ex.forEach((x,e)=>{
+   const el=document.createElement("div");el.className="ex w";
+   let all=true,any=false;
+   const sets=document.createElement("div");sets.className="sets";
+   for(let s=0;s<x[1];s++){
+    const k=id(d,e,s),on=!!S.done[k];if(!on)all=false;else any=true;
+    const b=document.createElement("button");
+    b.textContent=on?"✓":s+1;b.setAttribute("aria-pressed",on);
+    b.setAttribute("aria-label",`${x[0]} set ${s+1}`);
+    if(k===LAST)b.classList.add("pop");b.onclick=()=>{LAST=k;S.done[k]=!S.done[k];if(!S.done[k])delete S.done[k];const[cc,tt]=dc(S.week,d),ck=S.week+"-"+d;if(tt&&cc===tt&&!S.cd[ck]){S.cd[ck]=Date.now();SUM=ck}else if(cc<tt)delete S.cd[ck];save();render()};
+    sets.appendChild(b)}
+   if(all)el.classList.add("complete");
+   el.innerHTML=`<div class="top"><b>${x[0]}${sess(x[0]).length?pillH(status(x[0])):""}</b><span class="rx">${x[1]} × ${pres(x[2],ladder(x[0])[stepOf(x[0])].a)}</span></div><div class="tip">${x[3]}</div>${detHTML(x[0])}`;
+   el.appendChild(sets);if(any)el.appendChild(fbEl(d,e,x[0]));box.appendChild(el)});
+ }else{
+  const n=document.createElement("div");n.className="note";
+  n.innerHTML="<ul class='plain'>"+p.rest.map(r=>`<li>${r}</li>`).join("")+"</ul>";
+  box.appendChild(n)}
+ if(p.review){
+  const n=document.createElement("div");n.className="note";
+  const done=[0,1,3,4].map(i=>{const [c,t]=dayCounts(i);return `${PLAN[i].t}: ${c}/${t} sets`}).join("<br>");
+  n.innerHTML=`<b>Week ${S.week} review</b><p>${done}</p><label for="nt">Notes (pain, easy lifts, what to progress)</label><textarea id="nt"></textarea>`;
+  box.appendChild(n);
+  const ta=n.querySelector("textarea");ta.value=S.notes[S.week]||"";
+  ta.oninput=()=>{S.notes[S.week]=ta.value;save()}}
+}
+$("reset").onclick=()=>{
+ if(!$("reset").dataset.armed){$("reset").dataset.armed=1;$("reset").textContent="Tap again to clear week "+S.week;
+  setTimeout(()=>{delete $("reset").dataset.armed;$("reset").textContent="Reset this week"},3000);return}
+ Object.keys(S.done).forEach(k=>{if(k.startsWith("w"+S.week+"-"))delete S.done[k]});Object.keys(S.fb).forEach(k=>{if(S.fb[k].w===S.week)delete S.fb[k]});
+ delete $("reset").dataset.armed;$("reset").textContent="Reset this week";save();render()};
+$("day").addEventListener("toggle",e=>{const n=e.target.dataset&&e.target.dataset.n;if(n)OPEN[n]=e.target.open},true);
+{const _r=render;render=function(){_r();showSum()}}
+render();
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+</script>
+</body>
+</html>
